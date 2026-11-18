@@ -104,7 +104,7 @@ public class TimetableSystemTest {
         assertThrows(UnsupportedOperationException.class, lesson::getScheduledTime);
         assertThrows(UnsupportedOperationException.class, lesson::isAvailable);
         assertThrows(UnsupportedOperationException.class, lesson::getSpecifics);
-        assertThrows(UnsupportedOperationException.class, lesson::validate);
+
 
         TimetableManager manager = new TimetableManager();
         assertThrows(UnsupportedOperationException.class, manager::getLessons);

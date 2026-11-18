@@ -7,11 +7,7 @@ import com.school.timetable.database.TimetableDAOImpl;
 
 import java.sql.SQLException;
 import java.time.DayOfWeek;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -60,28 +56,70 @@ public class TimetableManager {
 
     }
 
-    /**
-     * Generates a weekly timetable report grouping entries by DayOfWeek.
-     * <p>
-     * Recommended implementation uses Java Streams and Collectors:
-     * {@code lessons.stream().collect(Collectors.groupingBy(ScheduleEntry::getDay))}
-     *
-     * @return map grouping entries by DayOfWeek
-     */
+
     public Map<DayOfWeek, List<ScheduleEntry>> generateReport() {
-        // TODO: Implement grouping report using Java Streams and method references (Collectors.groupingBy(ScheduleEntry::getDay))
-        throw new UnsupportedOperationException("Not implemented yet: TimetableManager.generateReport()");
+
+        Map<DayOfWeek,List<ScheduleEntry>> report = new HashMap<>();
+        try {
+            List alllessones=getLessons();
+
+            List monday=new ArrayList<ScheduleEntry>();
+            List tuesday=new ArrayList<ScheduleEntry>();
+            List wendesday=new ArrayList<ScheduleEntry>();
+            List thursday=new ArrayList<ScheduleEntry>();
+            List friday=new ArrayList<ScheduleEntry>();
+            List saterday=new ArrayList<ScheduleEntry>();
+            List sunday=new ArrayList<ScheduleEntry>();
+
+           for(int i=0 ; i<getLessons().size()-1;i++) {
+               DayOfWeek x = getLessons().get(i).getDay();
+
+               switch (x) {
+                   case MONDAY:
+                       monday.add(getLessons().get(i));
+                       break;
+                   case TUESDAY:
+                       tuesday.add(getLessons().get(i));
+                       break;
+                   case WEDNESDAY:
+                       wendesday.add(getLessons().get(i));
+                       break;
+                   case THURSDAY:
+                       thursday.add(getLessons().get(i));
+                       break;
+                   case FRIDAY:
+                       tuesday.add(getLessons().get(i));
+                       break;
+                   case SATURDAY:
+                       saterday.add(getLessons().get(i));
+                       break;
+                   case SUNDAY:
+                       sunday.add(getLessons().get(i));
+                       break;
+                   default:
+                       break;
+
+               }
+           }
+            List listofdayes = new ArrayList<>();
+            listofdayes.add(0,monday);
+               listofdayes.add(1,tuesday);
+               listofdayes.add(2,wendesday);
+               listofdayes.add(3,thursday);
+               listofdayes.add(4,friday);
+               listofdayes.add(5,saterday);
+               listofdayes.add(6,sunday);
+            for (DayOfWeek day : DayOfWeek.values()){
+                report.put(day, (List<ScheduleEntry>) listofdayes.get(day.getValue()-1));
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return report;
     }
 
-    /**
-     * Generates a schedule of lessons assigned to a specific teacher.
-     * <p>
-     * Recommended implementation filters for {@link ClassroomLesson} instances matching {@code teacherId}
-     * using Java Streams, lambda expressions, and predicates.
-     *
-     * @param teacherId the teacher identifier
-     * @return filtered list of schedule entries
-     */
+
     public List<ScheduleEntry> generateTeacherSchedule(String teacherId) throws SQLException {
         TimetableDAOImpl data =new TimetableDAOImpl();
         try {

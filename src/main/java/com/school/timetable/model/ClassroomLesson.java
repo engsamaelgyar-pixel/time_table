@@ -41,14 +41,19 @@ public final class ClassroomLesson extends TimetableItem {
 
     @Override
     public boolean isAvailable() {
-        // TODO: Implement classroom availability logic based on roomStatus, teacher schedule, and room capacity
-        throw new UnsupportedOperationException("Not implemented yet: ClassroomLesson.isAvailable()");
+        if(getRoomStatus().getDisplayName().equals("Available") && ! getLocation().capacity().equals("0") && ! getLocation().capacity().isEmpty()){
+            return true;
+        }
+        else {
+            return false;
+        }
+
     }
 
     @Override
     public String getSpecifics() {
-        // TODO: Implement formatted string returning classroom specifics (e.g. Room, Building, Capacity, Teacher ID)
-        throw new UnsupportedOperationException("Not implemented yet: ClassroomLesson.getSpecifics()");
+        return "Room: "+getLocation().roomNumber()+" "+getLocation().building()+" Room Status: "+getRoomStatus() + " Teacher ID: "+getTeacherId();
+
     }
 
     @Override

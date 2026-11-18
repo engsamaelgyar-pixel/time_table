@@ -6,10 +6,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Sealed abstract class representing a generic timetable item.
- * Permitted subclasses are strictly limited to {@link ClassroomLesson} and {@link OnlineLesson}.
- */
+
 public abstract sealed class TimetableItem implements ScheduleEntry permits ClassroomLesson, OnlineLesson {
 
     protected final String itemId;
@@ -22,9 +19,7 @@ public abstract sealed class TimetableItem implements ScheduleEntry permits Clas
 
     protected static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
-    /**
-     * Protected constructor for sealed hierarchy.
-     */
+
     public TimetableItem(String itemId, Duration duration, DayOfWeek day, LocalTime startTime,
                          SubjectType subject, EntryStatus status) {
         this.itemId = itemId;
@@ -79,28 +74,37 @@ public abstract sealed class TimetableItem implements ScheduleEntry permits Clas
     }
 
 
-    /**
-     * Formats start and end times into a readable range (e.g. "09:00 - 10:00").
-     */
+
     @Override
     public String getScheduledTime() {
-        // TODO: Implement formatted time using TIME_FORMATTER (e.g., startTime.format(TIME_FORMATTER) + " - " + calculateEndTime().format(TIME_FORMATTER))
-        throw new UnsupportedOperationException("Not implemented yet: TimetableItem.getScheduledTime()");
+        return ""+startTime.format(TIME_FORMATTER)+"-"+calculateEndTime().format(TIME_FORMATTER);
     }
 
-    /**
-     * Checks availability of the item.
-     */
+    private LocalTime calculateEndTime() {
+        long minutes=startTime.getMinute() +duration.toMinutes();
+        LocalTime time;
+
+        if(minutes<=60) {
+            time = startTime.plusMinutes(minutes);
+        }
+        else{
+            time=startTime.plusHours(minutes/60);
+            time=time.minusMinutes(time.getMinute());
+            time=time.plusMinutes(minutes%60);
+        }
+        return time;
+    }
+
+
     @Override
     public boolean isAvailable() {
-        // TODO: Implement availability checking logic
-        throw new UnsupportedOperationException("Not implemented yet: TimetableItem.isAvailable()");
+      if(getStatus().getDisplayName().equals("Cancelled")){
+          return false;
+      }
+      else {
+          return true;
+      }
     }
 
-    /**
-     * Returns type-specific details for UI rendering and reports.
-     *
-     * @return summary string of specific attributes
-     */
     public abstract String getSpecifics();
 }

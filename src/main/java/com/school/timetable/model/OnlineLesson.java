@@ -55,14 +55,16 @@ public final class OnlineLesson extends TimetableItem {
 
     @Override
     public boolean isAvailable() {
-        // TODO: Implement online lesson platform check and link verification
-        throw new UnsupportedOperationException("Not implemented yet: OnlineLesson.isAvailable()");
+      if(getMeetingUrl().isEmpty()){
+          return false;
+      }
+        return true;
     }
 
     @Override
     public String getSpecifics() {
-        // TODO: Implement formatted string returning online specifics (Platform, Meeting URL, Total Attendance)
-        throw new UnsupportedOperationException("Not implemented yet: OnlineLesson.getSpecifics()");
+        return "Platform: " + getMeetingPlatform() + " Meeting URL: " + getMeetingUrl() + " Total Attendance: " + getAttendanceRecords().size();
+
     }
 
     @Override
