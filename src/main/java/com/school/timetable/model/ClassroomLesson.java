@@ -35,10 +35,6 @@ public final class ClassroomLesson extends TimetableItem {
         return roomStatus;
     }
 
-    public void setRoomStatus(RoomStatus roomStatus) {
-        this.roomStatus = roomStatus;
-    }
-
     @Override
     public boolean isAvailable() {
         if(getRoomStatus().getDisplayName().equals("Available") && ! getLocation().capacity().equals("0") && ! getLocation().capacity().isEmpty()){

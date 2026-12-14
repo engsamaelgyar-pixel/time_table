@@ -17,10 +17,6 @@ public final class DatabaseConnection {
     private static final String USER = "root";
     private static final String PASSWORD = "79aXC&n2Cx7&"; // Change to your MySQL password if one is set
 
-    private DatabaseConnection() {
-        // Utility class
-    }
-
     /**
      * Connect to the local MySQL database.
      */

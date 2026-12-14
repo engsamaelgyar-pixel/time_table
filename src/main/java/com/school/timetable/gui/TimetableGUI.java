@@ -342,13 +342,14 @@ public class TimetableGUI extends JFrame {
         p.add(new JLabel("Platform:"), c);
         c.gridx = 1; c.weightx = 0.7;
         platformCombo = new JComboBox<>(PlatformType.values());
+        platformCombo.addActionListener(e -> platformTypeChanged());
         p.add(platformCombo, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+          c.gridx = 0; c.gridy = r; c.weightx = 0.3;
         p.add(new JLabel("Meeting URL:"), c);
         c.gridx = 1; c.weightx = 0.7;
-        meetingUrlField = new JTextField("https://meet.google.com/abc-defg-hij");
+        meetingUrlField = new JTextField("https://zoom.us/j/");
         p.add(meetingUrlField, c);
         r++;
 
@@ -359,6 +360,17 @@ public class TimetableGUI extends JFrame {
         p.add(studentCountField, c);
 
         return p;
+    }
+
+    private void platformTypeChanged() {
+        PlatformType selected = (PlatformType) platformCombo.getSelectedItem();
+        if (selected == null || meetingUrlField == null) {
+            return;
+        }
+        meetingUrlField.setText(selected.getBaseUrl());
+
+
+
     }
 
     private JPanel createStatusBar() {
@@ -442,18 +454,9 @@ public class TimetableGUI extends JFrame {
         } else {
             PlatformType platform = (PlatformType) platformCombo.getSelectedItem();
             String meetingUrl = meetingUrlField.getText().trim();
-            int count = 0;
-            try {
-                count = Integer.parseInt(studentCountField.getText().trim());
-            } catch (Exception ignored) {}
-
-            List<StudentAttendance> sampleAttendance = new ArrayList<>();
-            for (int i = 1; i <= count; i++) {
-                sampleAttendance.add(new StudentAttendance("STU-" + (100 + i), true, LocalDateTime.now()));
-            }
-
+            int init_attendees=Integer.parseInt(studentCountField.getText().trim());
             entry = new OnlineLesson(itemId, duration, day, startTime, subject, status,
-                    platform, meetingUrl, sampleAttendance);
+                    platform, meetingUrl,init_attendees);
         }
 
         // Add to TimetableManager with graceful handling of domain stubs
@@ -534,8 +537,8 @@ public class TimetableGUI extends JFrame {
             sb.append("--- Online Lesson Specifics ---\n");
             sb.append("Platform:       ").append(ol.getMeetingPlatform()).append("\n");
             sb.append("Meeting URL:    ").append(ol.getMeetingUrl()).append("\n");
-            sb.append("Attendance:     ").append(ol.getAttendanceRecords().size()).append(" record(s)\n");
-            sb.append("Specifics:      ").append(specificsStr).append("\n");
+            sb.append("Initial attendees:    ").append(ol.getInit_attendees()).append("\n");
+           
         }
 
         JOptionPane.showMessageDialog(this, sb.toString(), "Timetable Item Details - " + selected.getItemId(), JOptionPane.INFORMATION_MESSAGE);
@@ -575,11 +578,12 @@ public class TimetableGUI extends JFrame {
                 item.setDay(newDay);
                 item.setStartTime(newTime);
                 item.setStatus(EntryStatus.RESCHEDULED);
+                manager.updateLesson(selected,item);
 
                 lessonList.repaint();
                 updateStatus("Item " + item.getItemId() + " rescheduled to " + newDay + " " + newTime);
                 JOptionPane.showMessageDialog(this, "Entry rescheduled successfully! Status updated to RESCHEDULED.", "Rescheduled", JOptionPane.INFORMATION_MESSAGE);
-            } catch (DateTimeParseException parseEx) {
+            } catch (DateTimeParseException | SQLException parseEx) {
                 JOptionPane.showMessageDialog(this, "Invalid time format. Please use HH:mm.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
             }
         }
@@ -715,7 +719,7 @@ public class TimetableGUI extends JFrame {
         teacherIdField.setText("TCH-1001");
         roomStatusCombo.setSelectedIndex(0);
 
-        meetingUrlField.setText("https://meet.google.com/abc-defg-hij");
+        meetingUrlField.setText("https://zoom.us/j/");
         studentCountField.setText("25");
         platformCombo.setSelectedIndex(0);
     }
@@ -743,8 +747,8 @@ public class TimetableGUI extends JFrame {
         OnlineLesson o1 = new OnlineLesson(
                 "ONL-201", Duration.ofMinutes(45), DayOfWeek.WEDNESDAY, LocalTime.of(14, 0),
                 SubjectType.SCIENCE, EntryStatus.SCHEDULED,
-                PlatformType.TEAMS, "https://teams.microsoft.com/l/meetup/123",
-                List.of(new StudentAttendance("STU-001", true, LocalDateTime.now())));
+                PlatformType.TEAMS, "https://teams.microsoft.com/l/meetup/123",25
+                );
 
         lessonListModel.addElement(c1);
         lessonListModel.addElement(o1);

@@ -1,7 +1,7 @@
 package com.school.timetable.database;
 
 import com.school.timetable.model.ScheduleEntry;
-import com.school.timetable.model.StudentAttendance;
+import com.school.timetable.model.TimetableItem;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -27,9 +27,10 @@ public interface TimetableDAO {
     /**
      * Records a student attendance entry for an online lesson.
      *
-     * @param lessonId   the online lesson item ID
-     * @param attendance the attendance record
+     * @param itemId   the online lesson item ID
+     * @param item the updated timetable record
      * @throws SQLException on database error
      */
-    void saveAttendance(String lessonId, StudentAttendance attendance) throws SQLException;
+
+    void updateLesson(String itemId, TimetableItem item) throws SQLException;
 }

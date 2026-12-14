@@ -70,23 +70,23 @@ public class TimetableDAOImpl implements TimetableDAO {
                     }
                 } else if (entry instanceof OnlineLesson ol) {
                     String olSql = """
-                        INSERT INTO online_lessons (item_id, platform, meeting_url)
-                        VALUES (?, ?, ?)
+                        INSERT INTO online_lessons (item_id, platform, meeting_url,init_attendees)
+                        VALUES (?, ?, ?,?)
                         ON DUPLICATE KEY UPDATE
                             platform = VALUES(platform),
-                            meeting_url = VALUES(meeting_url)
+                            meeting_url = VALUES(meeting_url),
+                            init_attendees=VALUES(init_attendees)
+                   
                         """;
                     try (PreparedStatement ps = conn.prepareStatement(olSql)) {
                         ps.setString(1, ol.getItemId());
                         ps.setString(2, ol.getPlatform() != null ? ol.getPlatform().name() : PlatformType.TEAMS.name());
                         ps.setString(3, ol.getMeetingUrl());
+                        ps.setInt(4,ol.getInit_attendees());
                         ps.executeUpdate();
                     }
 
-                    // Save attendance records
-                    for (StudentAttendance sa : ol.getAttendanceRecords()) {
-                        saveAttendanceInternal(conn, ol.getItemId(), sa);
-                    }
+
                 }
 
                 conn.commit();
@@ -140,11 +140,23 @@ public class TimetableDAOImpl implements TimetableDAO {
         }
         return list;
     }
-
     @Override
-    public void saveAttendance(String lessonId, StudentAttendance attendance) throws SQLException {
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            saveAttendanceInternal(conn, lessonId, attendance);
+    public void updateLesson(String itemId, TimetableItem item)
+            throws SQLException {
+        String sql = """
+        UPDATE timetable_items
+        SET day_of_week = ?,
+            start_time = ?,
+            status = ?
+        WHERE item_id = ?
+        """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, item.getDay().name());
+            ps.setTime(2, Time.valueOf(item.getStartTime()));
+            ps.setString(3, item.getStatus().name());
+            ps.setString(4, itemId);
+            ps.executeUpdate();
         }
     }
 
@@ -175,7 +187,7 @@ public class TimetableDAOImpl implements TimetableDAO {
     private List<OnlineLesson> findAllOnlineLessons() throws SQLException {
         String sql = """
             SELECT ti.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes, 
-                   ti.status, ol.platform, ol.meeting_url
+                   ti.status, ol.platform, ol.meeting_url,ol.init_attendees
             FROM timetable_items ti
             JOIN online_lessons ol ON ti.item_id = ol.item_id
             """;
@@ -185,8 +197,6 @@ public class TimetableDAOImpl implements TimetableDAO {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String itemId = rs.getString("item_id");
-                List<StudentAttendance> attendance = loadAttendanceForLesson(conn, itemId);
-
                 SubjectType subject = SubjectType.valueOf(rs.getString("subject"));
                 DayOfWeek day = DayOfWeek.valueOf(rs.getString("day_of_week"));
                 LocalTime startTime = rs.getTime("start_time").toLocalTime();
@@ -194,9 +204,10 @@ public class TimetableDAOImpl implements TimetableDAO {
                 EntryStatus status = EntryStatus.valueOf(rs.getString("status"));
                 PlatformType platform = PlatformType.valueOf(rs.getString("platform"));
                 String meetingUrl = rs.getString("meeting_url");
+                int init_attendees=rs.getInt("init_attendees");
 
                 list.add(new OnlineLesson(itemId, duration, day, startTime, subject, status,
-                        platform, meetingUrl, attendance));
+                        platform, meetingUrl,init_attendees));
             }
         }
         return list;
@@ -222,23 +233,7 @@ public class TimetableDAOImpl implements TimetableDAO {
                 location, teacherId, roomStatus);
     }
 
-    private List<StudentAttendance> loadAttendanceForLesson(Connection conn, String lessonId) throws SQLException {
-        String sql = "SELECT student_id, present, timestamp FROM student_attendance WHERE lesson_id = ?";
-        List<StudentAttendance> list = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, lessonId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(new StudentAttendance(
-                            rs.getString("student_id"),
-                            rs.getBoolean("present"),
-                            rs.getTimestamp("timestamp").toLocalDateTime()
-                    ));
-                }
-            }
-        }
-        return list;
-    }
+
 
     private int getOrCreateLocation(Connection conn, LocationData loc) throws SQLException {
         if (loc == null) return 1;
@@ -271,17 +266,6 @@ public class TimetableDAOImpl implements TimetableDAO {
         return 1;
     }
 
-    private void saveAttendanceInternal(Connection conn, String lessonId, StudentAttendance sa) throws SQLException {
-        String sql = """
-            INSERT INTO student_attendance (lesson_id, student_id, present, timestamp)
-            VALUES (?, ?, ?, ?)
-            """;
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, lessonId);
-            ps.setString(2, sa.studentId());
-            ps.setBoolean(3, sa.present());
-            ps.setTimestamp(4, Timestamp.valueOf(sa.timestamp() != null ? sa.timestamp() : LocalDateTime.now()));
-            ps.executeUpdate();
-        }
-    }
+
+
 }

@@ -15,15 +15,15 @@ public final class OnlineLesson extends TimetableItem {
 
     private final PlatformType platform;
     private final String meetingUrl;
-    private final List<StudentAttendance> attendanceRecords;
+    private final int init_attendees;
 
     public OnlineLesson(String itemId, Duration duration, DayOfWeek day, LocalTime startTime,
                         SubjectType subject, EntryStatus status,
-                        PlatformType platform, String meetingUrl, List<StudentAttendance> attendanceRecords) {
+                        PlatformType platform, String meetingUrl,int init_attendees) {
         super(itemId, duration, day, startTime, subject, status);
         this.platform = platform;
         this.meetingUrl = meetingUrl;
-        this.attendanceRecords = attendanceRecords != null ? new ArrayList<>(attendanceRecords) : new ArrayList<>();
+        this.init_attendees=init_attendees;
     }
 
     public PlatformType getPlatform() {
@@ -35,23 +35,13 @@ public final class OnlineLesson extends TimetableItem {
     }
 
     public String getMeetingUrl() {
-        return meetingUrl;
+        return platform != null ? platform.getBaseUrl() : "N/A";
     }
 
-    /**
-     * Returns defensive copy of attendance records.
-     */
-    public List<StudentAttendance> getAttendanceRecords() {
-        return new ArrayList<>(attendanceRecords);
+    public int getInit_attendees(){
+        return init_attendees;
     }
 
-    /**
-     * Adds an attendance record.
-     */
-    public void addAttendance(StudentAttendance attendance) {
-        // TODO: Implement attendance registration and validation
-        throw new UnsupportedOperationException("Not implemented yet: OnlineLesson.addAttendance(StudentAttendance)");
-    }
 
     @Override
     public boolean isAvailable() {
@@ -63,7 +53,7 @@ public final class OnlineLesson extends TimetableItem {
 
     @Override
     public String getSpecifics() {
-        return "Platform: " + getMeetingPlatform() + " Meeting URL: " + getMeetingUrl() + " Total Attendance: " + getAttendanceRecords().size();
+        return "Platform: " + getMeetingPlatform() + " Meeting URL: " + getMeetingUrl() ;
 
     }
 

@@ -31,11 +31,6 @@ public class TimetableSystemTest {
         LocationData loc2 = new LocationData("Room 102", "25");
         assertEquals("Main Campus", loc2.building());
         assertEquals("Room 102", loc2.roomNumber());
-
-        StudentAttendance attendance = new StudentAttendance("STU-1", true, LocalDateTime.now());
-        assertEquals("STU-1", attendance.studentId());
-        assertTrue(attendance.present());
-        assertNotNull(attendance.timestamp());
     }
 
     @Test
@@ -74,22 +69,16 @@ public class TimetableSystemTest {
     @Test
     @DisplayName("Verify OnlineLesson instantiation and defensive copy of attendance")
     void testOnlineLesson() {
-        StudentAttendance att = new StudentAttendance("STU-001", true, LocalDateTime.now());
+
         OnlineLesson lesson = new OnlineLesson(
                 "ONL-201", Duration.ofMinutes(45), DayOfWeek.WEDNESDAY, LocalTime.of(14, 0),
                 SubjectType.SCIENCE, EntryStatus.SCHEDULED,
-                PlatformType.TEAMS, "https://teams.microsoft.com/meet/123",
-                List.of(att));
+                PlatformType.TEAMS, "https://teams.microsoft.com/meet/123"
+                );
 
         assertEquals("ONL-201", lesson.getItemId());
         assertEquals(PlatformType.TEAMS, lesson.getPlatform());
         assertEquals("Microsoft Teams", lesson.getMeetingPlatform());
-        assertEquals(1, lesson.getAttendanceRecords().size());
-
-        // Verify defensive copy
-        List<StudentAttendance> records = lesson.getAttendanceRecords();
-        records.clear();
-        assertEquals(1, lesson.getAttendanceRecords().size(), "getAttendanceRecords must return defensive copy");
     }
 
     @Test

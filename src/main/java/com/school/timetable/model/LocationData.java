@@ -22,17 +22,11 @@ public record LocationData(String building, String roomNumber, String capacity) 
     /**
      * Compact constructor for data validation.
      */
-    public LocationData {
-        // TODO: Implement validation rules (e.g., non-null, positive capacity check)
+    public LocationData(String building, String roomNumber, String capacity) {
+        this.building = building;
+        this.roomNumber = roomNumber;
+        this.capacity = capacity;
     }
 
-    /**
-     * Formats location details for display.
-     *
-     * @return formatted location string
-     */
-    public String getFormattedLocation() {
-        // TODO: Implement formatted location string
-        throw new UnsupportedOperationException("Not implemented yet: LocationData.getFormattedLocation()");
-    }
+
 }

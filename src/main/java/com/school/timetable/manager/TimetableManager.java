@@ -4,6 +4,7 @@ import com.school.timetable.exception.ItemCurrentlyActiveException;
 import com.school.timetable.model.ClassroomLesson;
 import com.school.timetable.model.ScheduleEntry;
 import com.school.timetable.database.TimetableDAOImpl;
+import com.school.timetable.model.TimetableItem;
 
 import java.sql.SQLException;
 import java.time.DayOfWeek;
@@ -56,6 +57,7 @@ public class TimetableManager {
 
     }
 
+    // Generate a timetable report.
 
     public Map<DayOfWeek, List<ScheduleEntry>> generateReport() {
 
@@ -120,6 +122,7 @@ public class TimetableManager {
     }
 
 
+    // Generate a timetable teacher schedule.
     public List<ScheduleEntry> generateTeacherSchedule(String teacherId) throws SQLException {
         TimetableDAOImpl data =new TimetableDAOImpl();
         try {
@@ -128,4 +131,12 @@ public class TimetableManager {
             throw new RuntimeException(e);
         }
     }
+
+    // Update an existing timetable entry.
+    public void updateLesson(ScheduleEntry entry, TimetableItem item) throws SQLException {
+        TimetableDAOImpl data = new TimetableDAOImpl();
+        data.updateLesson(entry.getItemId(),item);
+
+    }
+
 }
