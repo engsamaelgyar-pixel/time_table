@@ -19,21 +19,21 @@ public enum SubjectType {
         this.displayName = displayName;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
-
     /**
      * Converts a string representation (enum name or display name) to a SubjectType.
      *
      * @param text input string to parse
      * @return matching SubjectType
-     * @throws IllegalArgumentException if no matching subject is found
+     * @throws IllegalArgumentException      if no matching subject is found
      * @throws UnsupportedOperationException when invoked as a stub
      */
     public static SubjectType fromString(String text) {
         // TODO: Implement conversion utility matching text against enum names or displayNames (case-insensitive)
         throw new UnsupportedOperationException("Not implemented yet: SubjectType.fromString(String text)");
+    }
+
+    public String getDisplayName() {
+        return displayName;
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.school.timetable.model.*;
 import java.sql.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,22 +20,21 @@ public class TimetableDAOImpl implements TimetableDAO {
         if (entry == null) return;
 
         String itemSql = """
-            INSERT INTO timetable_items 
-                (item_id, item_type, subject, day_of_week, start_time, duration_minutes, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                subject = VALUES(subject),
-                day_of_week = VALUES(day_of_week),
-                start_time = VALUES(start_time),
-                duration_minutes = VALUES(duration_minutes),
-                status = VALUES(status)
-            """;
+                INSERT INTO timetable_items 
+                    (item_id, item_type, subject, day_of_week, start_time, duration_minutes, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    subject = VALUES(subject),
+                    day_of_week = VALUES(day_of_week),
+                    start_time = VALUES(start_time),
+                    duration_minutes = VALUES(duration_minutes),
+                    status = VALUES(status)
+                """;
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
                 String type = (entry instanceof ClassroomLesson) ? "CLASSROOM" : "ONLINE";
-
 
 
                 try (PreparedStatement ps = conn.prepareStatement(itemSql)) {
@@ -54,13 +52,13 @@ public class TimetableDAOImpl implements TimetableDAO {
                 if (entry instanceof ClassroomLesson cl) {
                     int locationId = getOrCreateLocation(conn, cl.getLocation());
                     String clSql = """
-                        INSERT INTO classroom_lessons (item_id, location_id, teacher_id, room_status)
-                        VALUES (?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE
-                            location_id = VALUES(location_id),
-                            teacher_id = VALUES(teacher_id),
-                            room_status = VALUES(room_status)
-                        """;
+                            INSERT INTO classroom_lessons (item_id, location_id, teacher_id, room_status)
+                            VALUES (?, ?, ?, ?)
+                            ON DUPLICATE KEY UPDATE
+                                location_id = VALUES(location_id),
+                                teacher_id = VALUES(teacher_id),
+                                room_status = VALUES(room_status)
+                            """;
                     try (PreparedStatement ps = conn.prepareStatement(clSql)) {
                         ps.setString(1, cl.getItemId());
                         ps.setInt(2, locationId);
@@ -70,19 +68,19 @@ public class TimetableDAOImpl implements TimetableDAO {
                     }
                 } else if (entry instanceof OnlineLesson ol) {
                     String olSql = """
-                        INSERT INTO online_lessons (item_id, platform, meeting_url,init_attendees)
-                        VALUES (?, ?, ?,?)
-                        ON DUPLICATE KEY UPDATE
-                            platform = VALUES(platform),
-                            meeting_url = VALUES(meeting_url),
-                            init_attendees=VALUES(init_attendees)
-                   
-                        """;
+                            INSERT INTO online_lessons (item_id, platform, meeting_url,init_attendees)
+                            VALUES (?, ?, ?,?)
+                            ON DUPLICATE KEY UPDATE
+                                platform = VALUES(platform),
+                                meeting_url = VALUES(meeting_url),
+                                init_attendees=VALUES(init_attendees)
+                            
+                            """;
                     try (PreparedStatement ps = conn.prepareStatement(olSql)) {
                         ps.setString(1, ol.getItemId());
                         ps.setString(2, ol.getPlatform() != null ? ol.getPlatform().name() : PlatformType.TEAMS.name());
                         ps.setString(3, ol.getMeetingUrl());
-                        ps.setInt(4,ol.getInit_attendees());
+                        ps.setInt(4, ol.getInit_attendees());
                         ps.executeUpdate();
                     }
 
@@ -120,14 +118,14 @@ public class TimetableDAOImpl implements TimetableDAO {
     @Override
     public List<ScheduleEntry> findClassroomLessonsByTeacher(String teacherId) throws SQLException {
         String sql = """
-            SELECT cl.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes,
-                    ti.status, cl.teacher_id, cl.room_status,
-                   loc.building, loc.room_number, loc.capacity
-            FROM timetable_items ti
-            JOIN classroom_lessons cl ON ti.item_id = cl.item_id
-            JOIN locations loc ON cl.location_id = loc.location_id
-            WHERE teacher_id = ?
-            """;
+                SELECT cl.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes,
+                        ti.status, cl.teacher_id, cl.room_status,
+                       loc.building, loc.room_number, loc.capacity
+                FROM timetable_items ti
+                JOIN classroom_lessons cl ON ti.item_id = cl.item_id
+                JOIN locations loc ON cl.location_id = loc.location_id
+                WHERE teacher_id = ?
+                """;
         List<ScheduleEntry> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -140,16 +138,17 @@ public class TimetableDAOImpl implements TimetableDAO {
         }
         return list;
     }
+
     @Override
     public void updateLesson(String itemId, TimetableItem item)
             throws SQLException {
         String sql = """
-        UPDATE timetable_items
-        SET day_of_week = ?,
-            start_time = ?,
-            status = ?
-        WHERE item_id = ?
-        """;
+                UPDATE timetable_items
+                SET day_of_week = ?,
+                    start_time = ?,
+                    status = ?
+                WHERE item_id = ?
+                """;
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, item.getDay().name());
@@ -166,13 +165,13 @@ public class TimetableDAOImpl implements TimetableDAO {
 
     private List<ClassroomLesson> findAllClassroomLessons() throws SQLException {
         String sql = """
-            SELECT cl.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes,
-                    ti.status, cl.teacher_id, cl.room_status,
-                   loc.building, loc.room_number, loc.capacity
-            FROM timetable_items ti
-            JOIN classroom_lessons cl ON ti.item_id = cl.item_id
-            JOIN locations loc ON cl.location_id = loc.location_id
-            """;
+                SELECT cl.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes,
+                        ti.status, cl.teacher_id, cl.room_status,
+                       loc.building, loc.room_number, loc.capacity
+                FROM timetable_items ti
+                JOIN classroom_lessons cl ON ti.item_id = cl.item_id
+                JOIN locations loc ON cl.location_id = loc.location_id
+                """;
         List<ClassroomLesson> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -186,11 +185,11 @@ public class TimetableDAOImpl implements TimetableDAO {
 
     private List<OnlineLesson> findAllOnlineLessons() throws SQLException {
         String sql = """
-            SELECT ti.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes, 
-                   ti.status, ol.platform, ol.meeting_url,ol.init_attendees
-            FROM timetable_items ti
-            JOIN online_lessons ol ON ti.item_id = ol.item_id
-            """;
+                SELECT ti.item_id, ti.subject, ti.day_of_week, ti.start_time, ti.duration_minutes, 
+                       ti.status, ol.platform, ol.meeting_url,ol.init_attendees
+                FROM timetable_items ti
+                JOIN online_lessons ol ON ti.item_id = ol.item_id
+                """;
         List<OnlineLesson> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -204,10 +203,10 @@ public class TimetableDAOImpl implements TimetableDAO {
                 EntryStatus status = EntryStatus.valueOf(rs.getString("status"));
                 PlatformType platform = PlatformType.valueOf(rs.getString("platform"));
                 String meetingUrl = rs.getString("meeting_url");
-                int init_attendees=rs.getInt("init_attendees");
+                int init_attendees = rs.getInt("init_attendees");
 
                 list.add(new OnlineLesson(itemId, duration, day, startTime, subject, status,
-                        platform, meetingUrl,init_attendees));
+                        platform, meetingUrl, init_attendees));
             }
         }
         return list;
@@ -234,7 +233,6 @@ public class TimetableDAOImpl implements TimetableDAO {
     }
 
 
-
     private int getOrCreateLocation(Connection conn, LocationData loc) throws SQLException {
         if (loc == null) return 1;
 
@@ -254,7 +252,10 @@ public class TimetableDAOImpl implements TimetableDAO {
             ps.setString(1, loc.building());
             ps.setString(2, loc.roomNumber());
             int cap = 30;
-            try { cap = Integer.parseInt(loc.capacity()); } catch (Exception ignored) {}
+            try {
+                cap = Integer.parseInt(loc.capacity());
+            } catch (Exception ignored) {
+            }
             ps.setInt(3, cap);
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -265,7 +266,6 @@ public class TimetableDAOImpl implements TimetableDAO {
         }
         return 1;
     }
-
 
 
 }

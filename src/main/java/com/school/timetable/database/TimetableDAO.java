@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface TimetableDAO {
 
-    
+
     void saveLesson(ScheduleEntry entry) throws SQLException;
 
     void deleteLesson(String itemId) throws SQLException;
@@ -27,8 +27,8 @@ public interface TimetableDAO {
     /**
      * Records a student attendance entry for an online lesson.
      *
-     * @param itemId   the online lesson item ID
-     * @param item the updated timetable record
+     * @param itemId the online lesson item ID
+     * @param item   the updated timetable record
      * @throws SQLException on database error
      */
 

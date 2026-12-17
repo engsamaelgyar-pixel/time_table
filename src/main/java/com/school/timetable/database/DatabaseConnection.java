@@ -12,7 +12,7 @@ public final class DatabaseConnection {
 
     // Standard local JDBC connection URL
     private static final String URL = "jdbc:mysql://gosoftcloud.com:3306/school_timetable_db";
-    
+
     // Default local MySQL credentials (default for XAMPP is 'root' with empty password)
     private static final String USER = "root";
     private static final String PASSWORD = "79aXC&n2Cx7&"; // Change to your MySQL password if one is set

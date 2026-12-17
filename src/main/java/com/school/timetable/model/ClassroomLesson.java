@@ -2,7 +2,6 @@ package com.school.timetable.model;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
@@ -37,10 +36,9 @@ public final class ClassroomLesson extends TimetableItem {
 
     @Override
     public boolean isAvailable() {
-        if(getRoomStatus().getDisplayName().equals("Available") && ! getLocation().capacity().equals("0") && ! getLocation().capacity().isEmpty()){
+        if (getRoomStatus().getDisplayName().equals("Available") && !getLocation().capacity().equals("0") && !getLocation().capacity().isEmpty()) {
             return true;
-        }
-        else {
+        } else {
             return false;
         }
 
@@ -48,7 +46,7 @@ public final class ClassroomLesson extends TimetableItem {
 
     @Override
     public String getSpecifics() {
-        return "Room: "+getLocation().roomNumber()+" "+getLocation().building()+" Room Status: "+getRoomStatus() + " Teacher ID: "+getTeacherId();
+        return "Room: " + getLocation().roomNumber() + " " + getLocation().building() + " Room Status: " + getRoomStatus() + " Teacher ID: " + getTeacherId();
 
     }
 

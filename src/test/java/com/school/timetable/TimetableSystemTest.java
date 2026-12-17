@@ -1,6 +1,5 @@
 package com.school.timetable;
 
-import com.school.timetable.exception.ItemCurrentlyActiveException;
 import com.school.timetable.manager.TimetableManager;
 import com.school.timetable.model.*;
 import org.junit.jupiter.api.DisplayName;
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -74,7 +72,7 @@ public class TimetableSystemTest {
                 "ONL-201", Duration.ofMinutes(45), DayOfWeek.WEDNESDAY, LocalTime.of(14, 0),
                 SubjectType.SCIENCE, EntryStatus.SCHEDULED,
                 PlatformType.TEAMS, "https://teams.microsoft.com/meet/123"
-                );
+        );
 
         assertEquals("ONL-201", lesson.getItemId());
         assertEquals(PlatformType.TEAMS, lesson.getPlatform());

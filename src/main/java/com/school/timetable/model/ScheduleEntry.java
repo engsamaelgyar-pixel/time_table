@@ -8,6 +8,15 @@ import java.util.List;
 
 public interface ScheduleEntry {
 
+    static Duration calculateTotalDuration(@org.jetbrains.annotations.NotNull List<ScheduleEntry> entries) {
+        Duration totalTime = entries.get(0).getDuration();
+        for (int i = 1; i < entries.size() - 1; i++) {
+            totalTime = totalTime.plusMinutes(entries.get(i).getDuration().toMinutes());
+        }
+        return totalTime;
+
+    }
+
     String getItemId();
 
     DayOfWeek getDay();
@@ -23,14 +32,4 @@ public interface ScheduleEntry {
     String getScheduledTime();
 
     boolean isAvailable();
-
-
-    static Duration calculateTotalDuration(List<ScheduleEntry> entries) {
-        Duration totalTime = entries.get(0).getDuration();
-       for(int i=1 ; i<entries.size()-1 ; i++){
-           totalTime=totalTime.plus(entries.get(i).getDuration());
-       }
-        return totalTime;
-
-    }
 }

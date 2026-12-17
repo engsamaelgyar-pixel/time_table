@@ -2,22 +2,19 @@ package com.school.timetable.model;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 
 public abstract sealed class TimetableItem implements ScheduleEntry permits ClassroomLesson, OnlineLesson {
 
+    protected static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     protected final String itemId;
     protected final Duration duration;
+    protected final SubjectType subject;
     protected DayOfWeek day;
     protected LocalTime startTime;
-    protected final SubjectType subject;
     protected EntryStatus status;
-
-
-    protected static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
 
     public TimetableItem(String itemId, Duration duration, DayOfWeek day, LocalTime startTime,
@@ -74,36 +71,35 @@ public abstract sealed class TimetableItem implements ScheduleEntry permits Clas
     }
 
 
-
     @Override
     public String getScheduledTime() {
-        return ""+startTime.format(TIME_FORMATTER)+"-"+calculateEndTime().format(TIME_FORMATTER);
+        return "" + startTime.format(TIME_FORMATTER) + "-" + calculateEndTime().format(TIME_FORMATTER);
     }
 
     private LocalTime calculateEndTime() {
-        long minutes=startTime.getMinute() +duration.toMinutes();
+        long minutes = startTime.getMinute() + duration.toMinutes();
         LocalTime time;
 
-        if(minutes<=60) {
-            time = startTime.plusMinutes(minutes);
+        if (minutes <= 60) {
+            time = startTime.plusMinutes(duration.toMinutes());
+            return time;
+        } else {
+            time = startTime.plusHours(minutes / 60);
+            time = time.minusMinutes(time.getMinute());
+            time = time.plusMinutes(minutes % 60);
+            return time;
         }
-        else{
-            time=startTime.plusHours(minutes/60);
-            time=time.minusMinutes(time.getMinute());
-            time=time.plusMinutes(minutes%60);
-        }
-        return time;
+
     }
 
 
     @Override
     public boolean isAvailable() {
-      if(getStatus().getDisplayName().equals("Cancelled")){
-          return false;
-      }
-      else {
-          return true;
-      }
+        if (getStatus().getDisplayName().equals("Cancelled")) {
+            return false;
+        } else {
+            return true;
+        }
     }
 
     public abstract String getSpecifics();

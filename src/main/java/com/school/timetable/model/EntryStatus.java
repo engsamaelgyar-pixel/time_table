@@ -14,10 +14,6 @@ public enum EntryStatus {
         this.displayName = displayName;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
-
     /**
      * Converts a string representation to an EntryStatus.
      *
@@ -27,6 +23,10 @@ public enum EntryStatus {
     public static EntryStatus fromString(String text) {
         // TODO: Implement conversion utility matching text against EntryStatus values
         throw new UnsupportedOperationException("Not implemented yet: EntryStatus.fromString(String text)");
+    }
+
+    public String getDisplayName() {
+        return displayName;
     }
 
     @Override

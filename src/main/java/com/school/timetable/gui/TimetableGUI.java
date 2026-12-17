@@ -13,10 +13,8 @@ import java.awt.event.ActionEvent;
 import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -191,58 +189,79 @@ public class TimetableGUI extends JFrame {
         int row = 0;
 
         // Lesson Type Selection
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Entry Type:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         lessonTypeCombo = new JComboBox<>(new String[]{"Classroom Lesson", "Online Lesson"});
         lessonTypeCombo.addActionListener(e -> onLessonTypeChanged());
         formFields.add(lessonTypeCombo, gbc);
         row++;
 
         // Item ID
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Item ID:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         itemIdField = new JTextField("CLS-101");
         formFields.add(itemIdField, gbc);
         row++;
 
         // Subject
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Subject:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         subjectCombo = new JComboBox<>(SubjectType.values());
         formFields.add(subjectCombo, gbc);
         row++;
 
         // Day of Week
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Day of Week:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         dayCombo = new JComboBox<>(DayOfWeek.values());
         formFields.add(dayCombo, gbc);
         row++;
 
         // Start Time
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Start Time (HH:mm):"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         startTimeField = new JTextField("09:00");
         formFields.add(startTimeField, gbc);
         row++;
 
         // Duration (Minutes)
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Duration (mins):"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         durationField = new JTextField("60");
         formFields.add(durationField, gbc);
         row++;
 
         // Entry Status
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.3;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.3;
         formFields.add(new JLabel("Status:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.7;
+        gbc.gridx = 1;
+        gbc.weightx = 0.7;
         statusCombo = new JComboBox<>(EntryStatus.values());
         formFields.add(statusCombo, gbc);
         row++;
@@ -257,7 +276,9 @@ public class TimetableGUI extends JFrame {
         specificCardPanel.add(classroomFieldsPanel, "CLASSROOM");
         specificCardPanel.add(onlineFieldsPanel, "ONLINE");
 
-        gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.gridwidth = 2;
         formFields.add(specificCardPanel, gbc);
 
         JScrollPane formScroll = new JScrollPane(formFields);
@@ -292,37 +313,52 @@ public class TimetableGUI extends JFrame {
         c.weightx = 1.0;
 
         int r = 0;
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Building:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         buildingField = new JTextField("Science Wing");
         p.add(buildingField, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Room Number:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         roomNumberField = new JTextField("Lab 201");
         p.add(roomNumberField, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Capacity:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         capacityField = new JTextField("32");
         p.add(capacityField, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Teacher ID:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         teacherIdField = new JTextField("TCH-1001");
         p.add(teacherIdField, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Room Status:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         roomStatusCombo = new JComboBox<>(RoomStatus.values());
         p.add(roomStatusCombo, c);
 
@@ -338,24 +374,33 @@ public class TimetableGUI extends JFrame {
         c.weightx = 1.0;
 
         int r = 0;
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Platform:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         platformCombo = new JComboBox<>(PlatformType.values());
         platformCombo.addActionListener(e -> platformTypeChanged());
         p.add(platformCombo, c);
         r++;
 
-          c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Meeting URL:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         meetingUrlField = new JTextField("https://zoom.us/j/");
         p.add(meetingUrlField, c);
         r++;
 
-        c.gridx = 0; c.gridy = r; c.weightx = 0.3;
+        c.gridx = 0;
+        c.gridy = r;
+        c.weightx = 0.3;
         p.add(new JLabel("Initial Attendees:"), c);
-        c.gridx = 1; c.weightx = 0.7;
+        c.gridx = 1;
+        c.weightx = 0.7;
         studentCountField = new JTextField("25");
         p.add(studentCountField, c);
 
@@ -368,7 +413,6 @@ public class TimetableGUI extends JFrame {
             return;
         }
         meetingUrlField.setText(selected.getBaseUrl());
-
 
 
     }
@@ -454,9 +498,9 @@ public class TimetableGUI extends JFrame {
         } else {
             PlatformType platform = (PlatformType) platformCombo.getSelectedItem();
             String meetingUrl = meetingUrlField.getText().trim();
-            int init_attendees=Integer.parseInt(studentCountField.getText().trim());
+            int init_attendees = Integer.parseInt(studentCountField.getText().trim());
             entry = new OnlineLesson(itemId, duration, day, startTime, subject, status,
-                    platform, meetingUrl,init_attendees);
+                    platform, meetingUrl, init_attendees);
         }
 
         // Add to TimetableManager with graceful handling of domain stubs
@@ -473,8 +517,8 @@ public class TimetableGUI extends JFrame {
             updateStatus("Entry added to UI list model (manager.addLesson stub triggered).");
             JOptionPane.showMessageDialog(this,
                     "TimetableManager.addLesson() is currently a stub for you to implement!\n" +
-                    "The entry was added to the UI display model for visual testing.\n\n" +
-                    "Stub notice: " + stubEx.getMessage(),
+                            "The entry was added to the UI display model for visual testing.\n\n" +
+                            "Stub notice: " + stubEx.getMessage(),
                     "Manager Stub Triggered", JOptionPane.INFORMATION_MESSAGE);
         }
 
@@ -538,7 +582,7 @@ public class TimetableGUI extends JFrame {
             sb.append("Platform:       ").append(ol.getMeetingPlatform()).append("\n");
             sb.append("Meeting URL:    ").append(ol.getMeetingUrl()).append("\n");
             sb.append("Initial attendees:    ").append(ol.getInit_attendees()).append("\n");
-           
+
         }
 
         JOptionPane.showMessageDialog(this, sb.toString(), "Timetable Item Details - " + selected.getItemId(), JOptionPane.INFORMATION_MESSAGE);
@@ -578,7 +622,7 @@ public class TimetableGUI extends JFrame {
                 item.setDay(newDay);
                 item.setStartTime(newTime);
                 item.setStatus(EntryStatus.RESCHEDULED);
-                manager.updateLesson(selected,item);
+                manager.updateLesson(selected, item);
 
                 lessonList.repaint();
                 updateStatus("Item " + item.getItemId() + " rescheduled to " + newDay + " " + newTime);
@@ -638,9 +682,9 @@ public class TimetableGUI extends JFrame {
         } catch (UnsupportedOperationException stubEx) {
             JOptionPane.showMessageDialog(this,
                     "TimetableManager.generateReport() is currently a stub for you to implement!\n\n" +
-                    "Implementation guidance:\n" +
-                    "Use Java Streams: lessons.stream().collect(Collectors.groupingBy(ScheduleEntry::getDay));\n\n" +
-                    "Exception: " + stubEx.getMessage(),
+                            "Implementation guidance:\n" +
+                            "Use Java Streams: lessons.stream().collect(Collectors.groupingBy(ScheduleEntry::getDay));\n\n" +
+                            "Exception: " + stubEx.getMessage(),
                     "Manager Stub Notification", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -675,9 +719,9 @@ public class TimetableGUI extends JFrame {
         } catch (UnsupportedOperationException | SQLException stubEx) {
             JOptionPane.showMessageDialog(this,
                     "TimetableManager.generateTeacherSchedule(String) is currently a stub for you to implement!\n\n" +
-                    "Implementation guidance:\n" +
-                    "Filter ClassroomLessons matching teacherId using Java Streams, Lambdas, and Predicates.\n\n" +
-                    "Exception: " + stubEx.getMessage(),
+                            "Implementation guidance:\n" +
+                            "Filter ClassroomLessons matching teacherId using Java Streams, Lambdas, and Predicates.\n\n" +
+                            "Exception: " + stubEx.getMessage(),
                     "Manager Stub Notification", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -693,14 +737,14 @@ public class TimetableGUI extends JFrame {
             Duration total = ScheduleEntry.calculateTotalDuration(currentEntries);
             JOptionPane.showMessageDialog(this,
                     "Total Scheduled Duration across " + currentEntries.size() + " entries:\n" +
-                    total.toMinutes() + " minutes (" + (total.toMinutes() / 60.0) + " hours)",
+                            total.toMinutes() + " minutes (" + (total.toMinutes() / 60.0) + " hours)",
                     "Total Duration", JOptionPane.INFORMATION_MESSAGE);
         } catch (UnsupportedOperationException stubEx) {
             JOptionPane.showMessageDialog(this,
                     "ScheduleEntry.calculateTotalDuration(List<ScheduleEntry>) is currently a stub for you to implement!\n\n" +
-                    "Implementation guidance:\n" +
-                    "Use Streams: entries.stream().map(ScheduleEntry::getDuration).reduce(Duration.ZERO, Duration::plus);\n\n" +
-                    "Exception: " + stubEx.getMessage(),
+                            "Implementation guidance:\n" +
+                            "Use Streams: entries.stream().map(ScheduleEntry::getDuration).reduce(Duration.ZERO, Duration::plus);\n\n" +
+                            "Exception: " + stubEx.getMessage(),
                     "Static Method Stub", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -747,8 +791,8 @@ public class TimetableGUI extends JFrame {
         OnlineLesson o1 = new OnlineLesson(
                 "ONL-201", Duration.ofMinutes(45), DayOfWeek.WEDNESDAY, LocalTime.of(14, 0),
                 SubjectType.SCIENCE, EntryStatus.SCHEDULED,
-                PlatformType.TEAMS, "https://teams.microsoft.com/l/meetup/123",25
-                );
+                PlatformType.TEAMS, "https://teams.microsoft.com/l/meetup/123", 25
+        );
 
         lessonListModel.addElement(c1);
         lessonListModel.addElement(o1);
